@@ -1,9 +1,7 @@
 ﻿import portrait from './assets/profile.jpg'
 import sonarioImage from './assets/sonario.png'
 import finsentryImage from './assets/finsentry.png'
-import openingImage from './assets/ninja-opening.jpg'
-import { useCallback, useState } from 'react'
-import OpeningScreen from './OpeningScreen.jsx'
+import philosophyImage from './assets/ninja-opening.jpg'
 import './App.css'
 
 const iconPaths = {
@@ -151,184 +149,154 @@ function ProjectPreview({ project }) {
   )
 }
 
-function shouldShowOpening() {
-  if (window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  try {
-    return sessionStorage.getItem('portfolio-intro-v3-seen') !== 'true'
-  } catch {
-    return true
-  }
-}
-
 function App() {
-  const [showOpening, setShowOpening] = useState(shouldShowOpening)
-
-  const closeOpening = useCallback(() => {
-    try {
-      sessionStorage.setItem('portfolio-intro-v3-seen', 'true')
-    } catch {
-      // Storage may be unavailable in private browsing.
-    }
-    setShowOpening(false)
-    requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true }))
-  }, [])
-
   return (
-    <>
-      {showOpening && <OpeningScreen quote={philosophies[0]} onFinish={closeOpening} />}
-      <div id="top" inert={showOpening} aria-hidden={showOpening || undefined}>
-        <a className="skip-link" href="#main-content">Skip to content</a>
-        <header className="site-header">
-          <div className="header-inner">
-            <a className="wordmark" href="#top" aria-label="Yuma Suzuki, home">
-              <span className="seal" aria-hidden="true">Y</span>
-              Yuma Suzuki
-            </a>
-            <nav aria-label="Main navigation">
-              {navigation.map(([id, label]) => <a key={id} href={'#' + id}>{label}</a>)}
-            </nav>
-          </div>
-        </header>
+    <div id="top">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <header className="site-header">
+        <div className="header-inner">
+          <a className="wordmark" href="#top" aria-label="Yuma Suzuki, home">
+            <span className="seal" aria-hidden="true">Y</span>
+            Yuma Suzuki
+          </a>
+          <nav aria-label="Main navigation">
+            {navigation.map(([id, label]) => <a key={id} href={'#' + id}>{label}</a>)}
+          </nav>
+        </div>
+      </header>
 
-        <main id="main-content" className="page" tabIndex={-1}>
-          <section id="about" className="hero" aria-labelledby="profile-heading">
-            <div className="hero-copy">
-              <p className="eyebrow"><Icon name="pin" /> Tokyo, Japan</p>
-              <h1 id="profile-heading">Yuma<br />{' '}Suzuki<span className="name-dot" aria-hidden="true">.</span></h1>
-              <p className="role">Senior Software Engineer</p>
-              <p className="specialties">Python, TypeScript &amp; Next.js<br />AI applications &amp; LLM evaluation</p>
-              <p className="hero-lead">I build dependable backend services, data-intensive systems, and intelligent applications.</p>
-              <div className="hero-actions">
-                <a className="button primary-button" href="#projects">View projects <Icon name="arrow" /></a>
-                <a className="button secondary-button" href="#contact">Get in touch</a>
-              </div>
-            </div>
-            <figure className="portrait">
-              <div className="portrait-frame">
-                <img src={portrait} alt="Yuma Suzuki in a Japanese street with cherry blossoms" width="833" height="831" fetchPriority="high" />
-              </div>
-            </figure>
-          </section>
-
-          <section className="section introduction" aria-labelledby="intro-heading">
-            <SectionHeading id="intro-heading" japanese="自己紹介" title="About me" />
-            <div className="intro-copy">
-              <p>Software engineer focused on dependable service architecture, data-intensive applications and delivery automation.</p>
-              <p>Experienced in designing API contracts, improving database access patterns and integrating intelligent processing into business systems. I combine Python and TypeScript development with container-based delivery, testing and operational troubleshooting.</p>
-            </div>
-          </section>
-
-          <section id="career" className="section section-split" aria-labelledby="career-heading">
-            <SectionHeading id="career-heading" japanese="職務経歴" title="Career" />
-            <div className="career-list">
-              {career.map((job) => (
-                <article className="career-row" key={job.company}>
-                  <div className="career-date">
-                    <p>{job.period}</p>
-                    {job.current && <span className="current"><span />Current position</span>}
-                  </div>
-                  <div className="career-details">
-                    <h3>{job.role}</h3>
-                    <p className="company">{job.company} <span>· {job.employment}</span></p>
-                    <p className="location"><Icon name="pin" />{job.location}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <section id="skills" className="section" aria-labelledby="skills-heading">
-            <SectionHeading id="skills-heading" japanese="技術スキル" title="Skills" />
-            <div className="skill-grid">
-              {skills.map((group) => (
-                <article className="skill-group" key={group.title}>
-                  <h3><Icon name={group.icon} />{group.title}</h3>
-                  <ul>{group.items.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <section id="projects" className="section" aria-labelledby="projects-heading">
-            <SectionHeading id="projects-heading" japanese="制作物" title="Selected projects" />
-            <div className="project-list">
-              {projects.map((project) => (
-                <article className="project-card" key={project.title}>
-                  <ProjectPreview project={project} />
-                  <div className="project-details">
-                    <p className="project-type">{project.type}</p>
-                    <h3>{project.title}</h3>
-                    <p className="project-description">{project.description}</p>
-                    <ul className="project-highlights">
-                      {project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
-                    </ul>
-                    <ul className="project-stack" aria-label="Technology stack">
-                      {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
-                    </ul>
-                    <a className="project-link" href={project.url} target="_blank" rel="noreferrer">
-                      View repository <Icon name="external" />
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <section id="education" className="section section-split" aria-labelledby="education-heading">
-            <SectionHeading id="education-heading" japanese="学歴" title="Education" />
-            <article className="education-row">
-              <span className="education-icon"><Icon name="education" /></span>
-              <div>
-                <h3>Tokyo Denki University</h3>
-                <p className="company" lang="ja">東京電機大学</p>
-              </div>
-              <p className="education-date">2015 – 2019</p>
-            </article>
-          </section>
-
-          <section id="philosophy" className="section philosophy" aria-labelledby="philosophy-heading">
-            <div className="philosophy-copy">
-              <SectionHeading id="philosophy-heading" japanese="哲学" title="Philosophy" />
-              <blockquote>{philosophies[0]}</blockquote>
-              <div className="philosophy-notes">
-                {philosophies.slice(1).map((quote) => <p key={quote}>{quote}</p>)}
-              </div>
-            </div>
-            <img src={openingImage} alt="Illustrated portrait of Yuma Suzuki as a shinobi working on a laptop beneath cherry blossoms, with a sheathed dagger nearby" width="1672" height="941" loading="lazy" decoding="async" />
-          </section>
-
-          <section id="contact" className="section contact-section" aria-labelledby="contact-heading">
-            <SectionHeading id="contact-heading" japanese="連絡先" title="Get in touch" />
-            <div className="contact-grid">
-              {contacts.map((contact) => (
-                <a key={contact.label} href={contact.href} target={contact.external ? '_blank' : undefined} rel={contact.external ? 'noreferrer' : undefined}>
-                  <Icon name={contact.icon} />
-                  <span><strong>{contact.label}</strong><small>{contact.value}</small></span>
-                  <Icon name={contact.external ? 'external' : 'arrow'} />
-                </a>
-              ))}
-            </div>
-          </section>
-        </main>
-
-        <footer className="site-footer">
-          <div className="footer-inner">
-            <span>© 2027 Yuma Suzuki</span>
-            <div className="footer-links">
-              <a href="#philosophy">Philosophy</a>
-              <a href="#top">Back to top <Icon name="up" /></a>
+      <main id="main-content" className="page" tabIndex={-1}>
+        <section id="about" className="hero" aria-labelledby="profile-heading">
+          <div className="hero-copy">
+            <p className="eyebrow"><Icon name="pin" /> Tokyo, Japan</p>
+            <h1 id="profile-heading">Yuma<br />{' '}Suzuki<span className="name-dot" aria-hidden="true">.</span></h1>
+            <p className="role">Senior Software Engineer</p>
+            <p className="specialties">Python, TypeScript &amp; Next.js<br />AI applications &amp; LLM evaluation</p>
+            <p className="hero-lead">I build dependable backend services, data-intensive systems, and intelligent applications.</p>
+            <div className="hero-actions">
+              <a className="button primary-button" href="#projects">View projects <Icon name="arrow" /></a>
+              <a className="button secondary-button" href="#contact">Get in touch</a>
             </div>
           </div>
-        </footer>
-      </div>
-    </>
+          <figure className="portrait">
+            <div className="portrait-frame">
+              <img src={portrait} alt="Yuma Suzuki in a Japanese street with cherry blossoms" width="833" height="831" fetchPriority="high" />
+            </div>
+          </figure>
+        </section>
+
+        <section className="section introduction" aria-labelledby="intro-heading">
+          <SectionHeading id="intro-heading" japanese="自己紹介" title="About me" />
+          <div className="intro-copy">
+            <p>Software engineer focused on dependable service architecture, data-intensive applications and delivery automation.</p>
+            <p>Experienced in designing API contracts, improving database access patterns and integrating intelligent processing into business systems. I combine Python and TypeScript development with container-based delivery, testing and operational troubleshooting.</p>
+          </div>
+        </section>
+
+        <section id="career" className="section section-split" aria-labelledby="career-heading">
+          <SectionHeading id="career-heading" japanese="職務経歴" title="Career" />
+          <div className="career-list">
+            {career.map((job) => (
+              <article className="career-row" key={job.company}>
+                <div className="career-date">
+                  <p>{job.period}</p>
+                  {job.current && <span className="current"><span />Current position</span>}
+                </div>
+                <div className="career-details">
+                  <h3>{job.role}</h3>
+                  <p className="company">{job.company} <span>· {job.employment}</span></p>
+                  <p className="location"><Icon name="pin" />{job.location}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="skills" className="section" aria-labelledby="skills-heading">
+          <SectionHeading id="skills-heading" japanese="技術スキル" title="Skills" />
+          <div className="skill-grid">
+            {skills.map((group) => (
+              <article className="skill-group" key={group.title}>
+                <h3><Icon name={group.icon} />{group.title}</h3>
+                <ul>{group.items.map((skill) => <li key={skill}>{skill}</li>)}</ul>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="projects" className="section" aria-labelledby="projects-heading">
+          <SectionHeading id="projects-heading" japanese="制作物" title="Selected projects" />
+          <div className="project-list">
+            {projects.map((project) => (
+              <article className="project-card" key={project.title}>
+                <ProjectPreview project={project} />
+                <div className="project-details">
+                  <p className="project-type">{project.type}</p>
+                  <h3>{project.title}</h3>
+                  <p className="project-description">{project.description}</p>
+                  <ul className="project-highlights">
+                    {project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                  </ul>
+                  <ul className="project-stack" aria-label="Technology stack">
+                    {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
+                  </ul>
+                  <a className="project-link" href={project.url} target="_blank" rel="noreferrer">
+                    View repository <Icon name="external" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="education" className="section section-split" aria-labelledby="education-heading">
+          <SectionHeading id="education-heading" japanese="学歴" title="Education" />
+          <article className="education-row">
+            <span className="education-icon"><Icon name="education" /></span>
+            <div>
+              <h3>Tokyo Denki University</h3>
+              <p className="company" lang="ja">東京電機大学</p>
+            </div>
+            <p className="education-date">2015 – 2019</p>
+          </article>
+        </section>
+
+        <section id="philosophy" className="section philosophy" aria-labelledby="philosophy-heading">
+          <div className="philosophy-copy">
+            <SectionHeading id="philosophy-heading" japanese="哲学" title="Philosophy" />
+            <blockquote>{philosophies[0]}</blockquote>
+            <div className="philosophy-notes">
+              {philosophies.slice(1).map((quote) => <p key={quote}>{quote}</p>)}
+            </div>
+          </div>
+          <img src={philosophyImage} alt="Illustrated portrait of Yuma Suzuki as a shinobi working on a laptop beneath cherry blossoms, with a sheathed dagger nearby" width="1672" height="941" loading="lazy" decoding="async" />
+        </section>
+
+        <section id="contact" className="section contact-section" aria-labelledby="contact-heading">
+          <SectionHeading id="contact-heading" japanese="連絡先" title="Get in touch" />
+          <div className="contact-grid">
+            {contacts.map((contact) => (
+              <a key={contact.label} href={contact.href} target={contact.external ? '_blank' : undefined} rel={contact.external ? 'noreferrer' : undefined}>
+                <Icon name={contact.icon} />
+                <span><strong>{contact.label}</strong><small>{contact.value}</small></span>
+                <Icon name={contact.external ? 'external' : 'arrow'} />
+              </a>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <span>© 2027 Yuma Suzuki</span>
+          <div className="footer-links">
+            <a href="#philosophy">Philosophy</a>
+            <a href="#top">Back to top <Icon name="up" /></a>
+          </div>
+        </div>
+      </footer>
+    </div>
   )
 }
 
 export default App
-
-
-
-
-
-
