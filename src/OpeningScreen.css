@@ -1,0 +1,97 @@
+﻿.opening-screen {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  isolation: isolate;
+  overflow: auto;
+  background: #14251f;
+  color: #f5efe3;
+}
+
+.opening-art, .opening-shade, .opening-petals {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.opening-art { z-index: -3; object-fit: cover; object-position: 70% center; }
+.opening-shade {
+  z-index: -2;
+  background: linear-gradient(90deg, #10231deb 0%, #10231db3 28%, #10231d26 65%, transparent 80%),
+    linear-gradient(0deg, #101e1aab, transparent 30%);
+}
+.opening-shell {
+  width: min(1280px, calc(100% - 112px));
+  min-height: 100%;
+  margin-inline: auto;
+  padding: clamp(24px, 5vh, 52px) 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+.opening-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.opening-copy { max-width: min(590px, 50vw); }
+.opening-kicker { color: #e5b39b; font-size: 13px; letter-spacing: .16em; }
+.opening-copy h2 {
+  font-family: var(--serif);
+  color: #fff8e9;
+  font-size: clamp(30px, 3.3vw, 52px);
+  font-weight: 400;
+  line-height: 1.23;
+  letter-spacing: -.035em;
+  margin-top: 18px;
+  text-wrap: balance;
+}
+.opening-enter {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  border: 1px solid #d6b8a4;
+  background: #1b3028;
+  color: #fff6e9;
+  padding: 13px 20px;
+  font: 600 14px var(--sans);
+  cursor: pointer;
+}
+.opening-enter:hover { background: #a43c30; }
+.opening-enter:focus-visible { outline: 2px solid #f4d9b7; outline-offset: 5px; }
+.opening-petals { z-index: -1; overflow: hidden; }
+.opening-petals span {
+  position: absolute;
+  left: 76%;
+  top: 15%;
+  width: 8px;
+  height: 14px;
+  border-radius: 65% 20% 65% 30%;
+  background: #d99b83;
+  animation: petal-drift 4s -1s linear infinite;
+}
+.opening-petals span:nth-child(2) { left: 89%; top: 25%; animation-delay: -2s; }
+.opening-petals span:nth-child(3) { left: 96%; top: 6%; animation-delay: -3s; }
+@keyframes petal-drift {
+  0% { opacity: 0; transform: translate(50px, -35px) rotate(-30deg); }
+  20%, 75% { opacity: .65; }
+  100% { opacity: 0; transform: translate(-160px, 150px) rotate(190deg); }
+}
+@media (max-width: 680px) {
+  .opening-art { height: 60%; object-position: 85% center; }
+  .opening-shade {
+    background: linear-gradient(0deg, #14251f 36%, #14251f00 84%),
+      linear-gradient(90deg, #14251f55, transparent 70%);
+  }
+  .opening-shell { width: calc(100% - 40px); gap: 22px; padding-block: 24px; }
+  .opening-copy { max-width: 100%; margin-top: clamp(90px, 21vh, 200px); }
+  .opening-copy h2 { font-size: clamp(26px, 6.5vw, 38px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-petals { display: none; }
+}

@@ -1,441 +1,334 @@
-import { Canvas, useFrame } from '@react-three/fiber'
-import { Float, OrbitControls } from '@react-three/drei'
-import { motion } from 'framer-motion'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  FiArrowRight,
-  FiBriefcase,
-  FiCpu,
-  FiDatabase,
-  FiGithub,
-  FiLayers,
-  FiLinkedin,
-  FiMail,
-  FiMapPin,
-  FiStar,
-} from 'react-icons/fi'
+﻿import portrait from './assets/profile.jpg'
+import sonarioImage from './assets/sonario.png'
+import finsentryImage from './assets/finsentry.png'
+import openingImage from './assets/ninja-opening.jpg'
+import { useCallback, useState } from 'react'
+import OpeningScreen from './OpeningScreen.jsx'
 import './App.css'
 
-const metrics = [
-  { label: 'Years in Software', value: '8+' },
-  { label: 'AI systems shipped', value: '20+' },
-  { label: 'Enterprise integrations', value: '15+' },
-  { label: 'Tokyo based', value: 'Japan' },
+const iconPaths = {
+  skills: 'M8 6 2 12l6 6 M16 6l6 6-6 6 M14 4l-4 16',
+  education: 'M2 10l10-5 10 5-10 5z M6 12v6c3 3 9 3 12 0v-6 M22 10v7',
+  pin: 'M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  server: 'M3 3h18v7H3z M3 14h18v7H3z M7 6.5h.01 M7 17.5h.01 M12 6.5h5 M12 17.5h5',
+  ai: 'M7 7h10v10H7z M9 2v5 M15 2v5 M9 17v5 M15 17v5 M2 9h5 M2 15h5 M17 9h5 M17 15h5 M10 10h4v4h-4z',
+  up: 'M12 20V4 M5 11l7-7 7 7',
+  arrow: 'M4 12h16 M13 5l7 7-7 7',
+  external: 'M13 4h7v7 M20 4l-9 9 M10 4H4v16h16v-6',
+  mail: 'M3 5h18v14H3z M3 6l9 7 9-7',
+  github: 'M9 19c-4.3 1.3-4.3-2.2-6-2.5 M15 22v-3.3c0-1 .1-1.6-.5-2.2 3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5c.2-.9.1-2.1-.3-3.2 0 0-1.1-.4-3.7 1.4a13 13 0 0 0-6.7 0C5.8 2.9 4.7 3.3 4.7 3.3c-.4 1.1-.5 2.3-.3 3.2A5 5 0 0 0 3 10c0 5 3 6.2 6 6.5-.4.5-.6 1.1-.5 2.2V22',
+  linkedin: 'M3 3h18v18H3z M7 10v7 M7 7h.01 M11 17v-7 M11 13c0-4 6-4 6 0v4',
+}
+
+function Icon({ name }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={iconPaths[name]} />
+    </svg>
+  )
+}
+
+const philosophies = [
+  'Simple is beautiful.',
+  'Code fades with time. The way we learn, think, and build is the craft we carry forward.',
+  'Caffeine fuels the work. Curiosity keeps the ideas alive.',
+  'Life gathers momentum like a snowball. Keep moving, grow with every turn, and let go of what holds you back.',
+]
+
+const navigation = [
+  ['about', 'Profile'],
+  ['career', 'Career'],
+  ['skills', 'Skills'],
+  ['projects', 'Projects'],
+  ['education', 'Education'],
+  ['contact', 'Contact'],
+]
+
+const contacts = [
+  { icon: 'mail', label: 'Email', value: 'yumazinglife@gmail.com', href: 'mailto:yumazinglife@gmail.com' },
+  { icon: 'github', label: 'GitHub', value: 'yumazinglife-sudo', href: 'https://github.com/yumazinglife-sudo', external: true },
+  { icon: 'linkedin', label: 'LinkedIn', value: 'Yuma Suzuki', href: 'https://www.linkedin.com/in/yuma-suzuki-22918b455/', external: true },
+]
+
+const career = [
+  {
+    role: 'Senior Backend & Platform Engineer',
+    company: 'SCSK Corporation',
+    employment: 'Permanent',
+    period: 'Jun 2024 – Present',
+    location: 'Tokyo, Japan · Hybrid',
+    current: true,
+  },
+  {
+    role: 'Backend Software Engineer',
+    company: 'NTT DATA',
+    employment: 'Permanent',
+    period: 'Aug 2020 – May 2024',
+    location: 'Tokyo, Japan · On-site',
+  },
+  {
+    role: 'Junior Software Engineer',
+    company: 'System Support Inc',
+    employment: 'Contract',
+    period: 'Oct 2019 – Jul 2020',
+    location: 'Tokyo, Japan · On-site',
+  },
 ]
 
 const skills = [
-  'Large Language Models',
-  'RAG Systems',
-  'AI Agents',
-  'Python APIs',
-  'Cloud Deployment',
-  'Enterprise Integration',
-  'Vector Search',
-  'MLOps',
-  'Prompt Design',
-  'Data Architecture',
-  'Production ML',
-]
-
-const capabilities = [
-  {
-    title: 'Enterprise AI systems',
-    detail: 'Production-grade LLM products and knowledge workflows shaped for real business constraints.',
-  },
-  {
-    title: 'Agentic automation',
-    detail: 'Reasoning layers, orchestration logic, and API-driven tools for resilient operational workflows.',
-  },
-  {
-    title: 'Cloud-native delivery',
-    detail: 'Architecture, monitoring, and deployment patterns that turn prototypes into maintainable systems.',
-  },
-]
-
-const timeline = [
-  {
-    period: '2023 — Present',
-    company: 'ITOCHU Techno-Solutions Corporation (CTC)',
-    role: 'Senior AI Engineer',
-    description:
-      'Designing enterprise-grade AI systems, LLM workflows, retrieval pipelines, and autonomous information processing for production use.',
-  },
-  {
-    period: '2020 — 2023',
-    company: 'REGALIA',
-    role: 'AI / Machine Learning Engineer',
-    description:
-      'Built ML-powered applications, backend services, NLP automation, and cloud-native deployment workflows for business systems.',
-  },
-  {
-    period: '2018 — 2020',
-    company: 'MODE, Inc.',
-    role: 'Software Engineer',
-    description:
-      'Developed web apps, internal business systems, and backend services with a strong focus on reliability and performance.',
-  },
+  { icon: 'skills', title: 'Languages & frameworks', items: ['Python', 'TypeScript', 'Next.js', 'React', 'FastAPI'] },
+  { icon: 'server', title: 'Backend & platform', items: ['API design', 'Service architecture', 'Database optimization', 'Container-based delivery', 'Testing & automation'] },
+  { icon: 'ai', title: 'AI & intelligent systems', items: ['AI applications', 'LLM evaluation', 'LangGraph', 'Ollama', 'Document analysis', 'Explainable ML'] },
 ]
 
 const projects = [
   {
-    title: 'AI Workflow Automation',
-    type: 'Autonomous systems',
-    description:
-      'Agent-based orchestration combining reasoning, APIs, and internal tools to automate document analysis and business workflows.',
+    type: 'AI application',
+    title: 'Sonario',
+    image: sonarioImage,
+    imageWidth: 2200,
+    imageHeight: 920,
+    imageAlt: 'Sonario interface for document collection analysis and summarization',
+    description: 'A local-first document analysis application that identifies recurring themes across collections and summarizes documents, web pages, and videos.',
+    highlights: ['Collection-level analysis', 'Local and cloud AI models', 'Markdown and PDF report exports'],
+    stack: ['Python', 'Ollama', 'Qwen3', 'OpenAI', 'Gemini'],
+    url: 'https://github.com/yumazinglife-sudo/Sonario',
   },
   {
-    title: 'Enterprise RAG Knowledge Assistant',
-    type: 'Knowledge intelligence',
-    description:
-      'Context-aware assistant powered by document ingestion, embeddings, reranking, vector retrieval, and LLM-driven answer generation.',
+    type: 'Python research automation',
+    title: 'Research Agent',
+    description: 'A research assistant that decomposes questions, retrieves web and academic sources, and synthesizes findings into structured research reports.',
+    highlights: ['Research planning and retrieval', 'Document summarization', 'Source citations and confidence scores'],
+    stack: ['Python', 'LangGraph', 'Groq', 'Tavily', 'Streamlit'],
+    url: 'https://github.com/yumazinglife-sudo/Research-Agent',
   },
   {
-    title: 'Production AI Platform',
-    type: 'Cloud-native delivery',
-    description:
-      'Built operational AI services with monitoring, deployment readiness, and maintainable architecture for production environments.',
+    type: 'Full-stack application',
+    title: 'FinSentry',
+    image: finsentryImage,
+    imageWidth: 1918,
+    imageHeight: 907,
+    imageAlt: 'FinSentry investigation dashboard with a transaction network graph',
+    description: 'A financial crime investigation platform that converts transaction data into investigative context through risk detection, graph analytics, and explainable machine learning.',
+    highlights: ['Transaction risk detection', 'Graph-based investigation', 'Case management and SAR generation'],
+    stack: ['Python', 'FastAPI', 'React', 'TypeScript', 'NetworkX', 'SHAP'],
+    url: 'https://github.com/yumazinglife-sudo/FinSentry',
   },
 ]
 
-function FloatingScene() {
-  const groupRef = useRef()
-  const starRef = useRef()
-
-  const ringData = useMemo(
-    () => [
-      { radius: 2.7, color: '#7dd3fc', rotation: [Math.PI / 2, 0, 0] },
-      { radius: 3.5, color: '#93c5fd', rotation: [Math.PI / 2, 0.8, 0.6] },
-      { radius: 4.2, color: '#c4b5fd', rotation: [Math.PI / 2, 1.2, 0.9] },
-    ],
-    [],
-  )
-
-  const blocks = useMemo(
-    () => [
-      { position: [-2.3, 0.5, -0.9], scale: 0.7, color: '#7dd3fc' },
-      { position: [1.5, 1.2, 0.8], scale: 0.9, color: '#c084fc' },
-      { position: [2.2, -0.8, -1.4], scale: 0.8, color: '#60a5fa' },
-      { position: [-0.8, -1.1, 1.6], scale: 0.65, color: '#67e8f9' },
-    ],
-    [],
-  )
-
-  const particles = useMemo(() => {
-    const positions = new Float32Array(180 * 3)
-    for (let i = 0; i < 180; i += 1) {
-      const i3 = i * 3
-      positions[i3] = (Math.random() - 0.5) * 15
-      positions[i3 + 1] = (Math.random() - 0.5) * 12
-      positions[i3 + 2] = (Math.random() - 0.5) * 9
-    }
-    return positions
-  }, [])
-
-  useFrame((state) => {
-    if (!groupRef.current) return
-    const t = state.clock.getElapsedTime()
-    groupRef.current.rotation.y = t * 0.28
-    groupRef.current.rotation.x = Math.sin(t * 0.7) * 0.32
-
-    if (starRef.current) {
-      starRef.current.rotation.y = -t * 0.35
-      starRef.current.rotation.z = Math.sin(t * 0.5) * 0.25
-    }
-  })
-
+function SectionHeading({ id, japanese, title }) {
   return (
-    <group ref={groupRef}>
-      <mesh rotation-x={-Math.PI / 2} position={[0, -1.7, 0]}>
-        <circleGeometry args={[4.8, 64]} />
-        <meshStandardMaterial color="#07111d" metalness={0.75} roughness={0.3} />
-      </mesh>
-
-      <points ref={starRef}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[particles, 3]} />
-        </bufferGeometry>
-        <pointsMaterial size={0.06} color="#dbeafe" transparent opacity={0.8} />
-      </points>
-
-      {ringData.map((ring, index) => (
-        <mesh key={index} rotation={ring.rotation} position={[0, 0.12 * index, 0]}>
-          <torusGeometry args={[ring.radius, 0.05, 16, 120]} />
-          <meshStandardMaterial color={ring.color} emissive={ring.color} emissiveIntensity={0.75} />
-        </mesh>
-      ))}
-
-      {blocks.map((block, index) => (
-        <Float key={index} speed={1.7 + index * 0.25} rotationIntensity={2.3} floatIntensity={2.1}>
-          <mesh position={block.position} scale={block.scale}>
-            <boxGeometry args={[1, 1, 1]} />
-            <meshStandardMaterial
-              color={block.color}
-              emissive={block.color}
-              emissiveIntensity={0.8}
-              metalness={0.8}
-              roughness={0.2}
-            />
-          </mesh>
-        </Float>
-      ))}
-
-      <Float speed={2.2} rotationIntensity={1.8} floatIntensity={2.4}>
-        <mesh position={[0.4, 1.2, 0.7]}>
-          <octahedronGeometry args={[0.8, 0]} />
-          <meshStandardMaterial color="#f8fafc" emissive="#7dd3fc" emissiveIntensity={1} />
-        </mesh>
-      </Float>
-
-      <Float speed={1.5} rotationIntensity={2.5} floatIntensity={2.1}>
-        <mesh position={[-1.8, -1.2, -1.2]}>
-          <icosahedronGeometry args={[0.65, 0]} />
-          <meshStandardMaterial color="#c084fc" emissive="#c084fc" emissiveIntensity={0.9} />
-        </mesh>
-      </Float>
-
-      <pointLight position={[2, 4, 5]} intensity={28} color="#60a5fa" />
-      <pointLight position={[-4, -2, 2]} intensity={20} color="#c084fc" />
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[5, 8, 4]} intensity={1.7} color="#f8fafc" />
-    </group>
-  )
-}
-
-function App() {
-  const [pointer, setPointer] = useState({ x: 50, y: 50 })
-
-  useEffect(() => {
-    const handlePointerMove = (event) => {
-      const x = (event.clientX / window.innerWidth) * 100
-      const y = (event.clientY / window.innerHeight) * 100
-      setPointer({ x, y })
-    }
-
-    window.addEventListener('pointermove', handlePointerMove)
-    return () => window.removeEventListener('pointermove', handlePointerMove)
-  }, [])
-
-  return (
-    <div
-      className="portfolio-shell"
-      style={{
-        '--pointer-x': `${pointer.x}%`,
-        '--pointer-y': `${pointer.y}%`,
-      }}
-    >
-      <div className="cursor-glow" style={{ left: `${pointer.x}%`, top: `${pointer.y}%` }} />
-      <header className="topbar">
-        <div className="brand-block">
-          <span className="brand-dot" />
-          <span>Yuma Suzuki</span>
-        </div>
-        <nav className="nav-links">
-          <a href="#about">About</a>
-          <a href="#experience">Experience</a>
-          <a href="#projects">Projects</a>
-          <a href="#contact">Contact</a>
-        </nav>
-      </header>
-
-      <main>
-        <section className="hero-section">
-          <motion.div
-            className="hero-copy"
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="eyebrow-row">
-              <FiStar />
-              <span>Senior AI Engineer</span>
-            </div>
-            <h1>Designing AI systems that move ideas from signal to action.</h1>
-            <p className="lead">
-              I build production-ready intelligent systems for enterprise teams — turning ambiguity into clarity, workflows into momentum, and complex data into measurable outcomes.
-            </p>
-
-            <div className="cta-row">
-              <a href="#projects" className="primary-btn">
-                View work
-                <FiArrowRight />
-              </a>
-              <a href="#contact" className="secondary-btn">
-                Contact me
-              </a>
-            </div>
-
-            <div className="meta-row">
-              <span><FiMapPin /> Tokyo, Japan</span>
-              <span><FiBriefcase /> 8+ years of engineering</span>
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="visual-panel"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.15 }}
-          >
-            <div className="glass-frame">
-              <div className="canvas-wrap">
-                <Canvas camera={{ position: [0, 0, 8], fov: 48 }}>
-                  <FloatingScene />
-                  <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.5} />
-                </Canvas>
-              </div>
-
-              <div className="floating-card card-one">
-                <span className="card-label">Current focus</span>
-                <strong>LLM + RAG systems</strong>
-              </div>
-
-              <div className="floating-card card-two">
-                <span className="card-label">Primary stack</span>
-                <strong>Python · AI · Cloud</strong>
-              </div>
-            </div>
-          </motion.div>
-        </section>
-
-        <section className="metrics-grid" aria-label="Key metrics">
-          {metrics.map((metric) => (
-            <div className="metric-card" key={metric.label}>
-              <strong>{metric.value}</strong>
-              <span>{metric.label}</span>
-            </div>
-          ))}
-        </section>
-
-        <section className="signal-band" aria-label="Core capabilities">
-          {capabilities.map((item, index) => (
-            <motion.article
-              className="signal-card"
-              key={item.title}
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.12 * index }}
-            >
-              <span className="signal-index">0{index + 1}</span>
-              <h3>{item.title}</h3>
-              <p>{item.detail}</p>
-            </motion.article>
-          ))}
-        </section>
-
-        <section id="about" className="content-section intro-section">
-          <div className="section-heading">
-            <span className="kicker">About</span>
-            <h2>Designing systems that turn uncertainty into operational clarity.</h2>
-          </div>
-
-          <div className="about-grid">
-            <div className="portrait-card">
-              <img
-                src="/photo.jpg"
-                alt="Portrait of Yuma Suzuki"
-              />
-            </div>
-
-            <div className="about-copy">
-              <p>
-                Senior AI Engineer with 8 years of software engineering and AI experience across three IT companies in Japan. I build production applications, AI systems, LLM-powered workflows, backend services, and enterprise integrations that can move from prototype to deployment with discipline and clarity.
-              </p>
-              <p>
-                My work spans RAG pipelines, AI agents, cloud-native architecture, and intelligent automation for business processes. I enjoy bridging technical depth with product practicality — turning broad ideas into resilient systems that create measurable value.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section id="experience" className="content-section">
-          <div className="section-heading">
-            <span className="kicker">Experience</span>
-            <h2>From software engineering foundations to AI platform leadership.</h2>
-          </div>
-
-          <div className="timeline-list">
-            {timeline.map((item) => (
-              <article className="timeline-item" key={item.period}>
-                <div className="timeline-period">{item.period}</div>
-                <div className="timeline-body">
-                  <div className="timeline-header">
-                    <h3>{item.role}</h3>
-                    <span>{item.company}</span>
-                  </div>
-                  <p>{item.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="projects" className="content-section">
-          <div className="section-heading">
-            <span className="kicker">Projects</span>
-            <h2>High-impact systems built with intelligence and operational care.</h2>
-          </div>
-
-          <div className="project-grid">
-            {projects.map((project) => (
-              <motion.article
-                key={project.title}
-                className="project-card"
-                whileHover={{ y: -8, scale: 1.01 }}
-                transition={{ type: 'spring', stiffness: 180, damping: 18 }}
-              >
-                <div className="project-topline">
-                  <span className="project-type">{project.type}</span>
-                  <FiLayers />
-                </div>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-              </motion.article>
-            ))}
-          </div>
-        </section>
-
-        <section className="content-section stack-section">
-          <div className="section-heading">
-            <span className="kicker">Stack</span>
-            <h2>Built for reasoning, integration, and production resilience.</h2>
-          </div>
-
-          <div className="skill-cloud">
-            {skills.map((skill, index) => (
-              <span
-                key={skill}
-                className="skill-pill"
-                style={{
-                  transform: `translate3d(${(pointer.x - 50) * (0.25 + index * 0.08)}px, ${(pointer.y - 50) * (0.18 + index * 0.06)}px, 0) rotate(${((index % 2) * 2 - 1) * 1.8}deg)`,
-                }}
-              >
-                {skill}
-              </span>
-            ))}
-          </div>
-        </section>
-      </main>
-
-      <footer id="contact" className="site-footer">
-        <div>
-          <span className="kicker">Contact</span>
-          <h3>Let’s build something meaningful.</h3>
-        </div>
-
-        <div className="footer-links">
-          <a href="https://github.com/yumazinglife-sudo" target="_blank" rel="noreferrer">
-            <FiGithub /> GitHub
-          </a>
-          <a href="https://www.linkedin.com/in/yuma-suzuki-b2449b439/" target="_blank" rel="noreferrer">
-            <FiLinkedin /> LinkedIn
-          </a>
-          <a href="mailto:yumazinglife@gmail.com">
-            <FiMail /> Email
-          </a>
-        </div>
-      </footer>
+    <div className="section-heading">
+      <span lang="ja">{japanese}</span>
+      <h2 id={id}>{title}</h2>
     </div>
   )
 }
 
+function ProjectPreview({ project }) {
+  if (project.image) {
+    return (
+      <a className="project-preview" href={project.image} target="_blank" rel="noreferrer" aria-label={'View ' + project.title + ' screenshot at full size'}>
+        <img src={project.image} alt={project.imageAlt} width={project.imageWidth} height={project.imageHeight} loading="lazy" decoding="async" />
+        <span className="preview-caption">Application screenshot <Icon name="external" /></span>
+      </a>
+    )
+  }
+
+  return (
+    <figure className="project-preview research-preview">
+      <div className="workflow">
+        <p className="workflow-label">Research workflow</p>
+        <div className="workflow-steps">
+          <span>Research question</span>
+          <span>Plan &amp; search</span>
+          <span>Retrieve &amp; summarize</span>
+          <span>Report with citations</span>
+        </div>
+      </div>
+      <figcaption className="preview-caption">Workflow overview</figcaption>
+    </figure>
+  )
+}
+
+function shouldShowOpening() {
+  if (window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  try {
+    return sessionStorage.getItem('portfolio-intro-v3-seen') !== 'true'
+  } catch {
+    return true
+  }
+}
+
+function App() {
+  const [showOpening, setShowOpening] = useState(shouldShowOpening)
+
+  const closeOpening = useCallback(() => {
+    try {
+      sessionStorage.setItem('portfolio-intro-v3-seen', 'true')
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+    setShowOpening(false)
+    requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true }))
+  }, [])
+
+  return (
+    <>
+      {showOpening && <OpeningScreen quote={philosophies[0]} onFinish={closeOpening} />}
+      <div id="top" inert={showOpening} aria-hidden={showOpening || undefined}>
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <header className="site-header">
+          <div className="header-inner">
+            <a className="wordmark" href="#top" aria-label="Yuma Suzuki, home">
+              <span className="seal" aria-hidden="true">Y</span>
+              Yuma Suzuki
+            </a>
+            <nav aria-label="Main navigation">
+              {navigation.map(([id, label]) => <a key={id} href={'#' + id}>{label}</a>)}
+            </nav>
+          </div>
+        </header>
+
+        <main id="main-content" className="page" tabIndex={-1}>
+          <section id="about" className="hero" aria-labelledby="profile-heading">
+            <div className="hero-copy">
+              <p className="eyebrow"><Icon name="pin" /> Tokyo, Japan</p>
+              <h1 id="profile-heading">Yuma<br />{' '}Suzuki<span className="name-dot" aria-hidden="true">.</span></h1>
+              <p className="role">Senior Software Engineer</p>
+              <p className="specialties">Python, TypeScript &amp; Next.js<br />AI applications &amp; LLM evaluation</p>
+              <p className="hero-lead">I build dependable backend services, data-intensive systems, and intelligent applications.</p>
+              <div className="hero-actions">
+                <a className="button primary-button" href="#projects">View projects <Icon name="arrow" /></a>
+                <a className="button secondary-button" href="#contact">Get in touch</a>
+              </div>
+            </div>
+            <figure className="portrait">
+              <div className="portrait-frame">
+                <img src={portrait} alt="Yuma Suzuki in a Japanese street with cherry blossoms" width="833" height="831" fetchPriority="high" />
+              </div>
+            </figure>
+          </section>
+
+          <section className="section introduction" aria-labelledby="intro-heading">
+            <SectionHeading id="intro-heading" japanese="自己紹介" title="About me" />
+            <div className="intro-copy">
+              <p>Software engineer focused on dependable service architecture, data-intensive applications and delivery automation.</p>
+              <p>Experienced in designing API contracts, improving database access patterns and integrating intelligent processing into business systems. I combine Python and TypeScript development with container-based delivery, testing and operational troubleshooting.</p>
+            </div>
+          </section>
+
+          <section id="career" className="section section-split" aria-labelledby="career-heading">
+            <SectionHeading id="career-heading" japanese="職務経歴" title="Career" />
+            <div className="career-list">
+              {career.map((job) => (
+                <article className="career-row" key={job.company}>
+                  <div className="career-date">
+                    <p>{job.period}</p>
+                    {job.current && <span className="current"><span />Current position</span>}
+                  </div>
+                  <div className="career-details">
+                    <h3>{job.role}</h3>
+                    <p className="company">{job.company} <span>· {job.employment}</span></p>
+                    <p className="location"><Icon name="pin" />{job.location}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section id="skills" className="section" aria-labelledby="skills-heading">
+            <SectionHeading id="skills-heading" japanese="技術スキル" title="Skills" />
+            <div className="skill-grid">
+              {skills.map((group) => (
+                <article className="skill-group" key={group.title}>
+                  <h3><Icon name={group.icon} />{group.title}</h3>
+                  <ul>{group.items.map((skill) => <li key={skill}>{skill}</li>)}</ul>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section id="projects" className="section" aria-labelledby="projects-heading">
+            <SectionHeading id="projects-heading" japanese="制作物" title="Selected projects" />
+            <div className="project-list">
+              {projects.map((project) => (
+                <article className="project-card" key={project.title}>
+                  <ProjectPreview project={project} />
+                  <div className="project-details">
+                    <p className="project-type">{project.type}</p>
+                    <h3>{project.title}</h3>
+                    <p className="project-description">{project.description}</p>
+                    <ul className="project-highlights">
+                      {project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                    </ul>
+                    <ul className="project-stack" aria-label="Technology stack">
+                      {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
+                    </ul>
+                    <a className="project-link" href={project.url} target="_blank" rel="noreferrer">
+                      View repository <Icon name="external" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section id="education" className="section section-split" aria-labelledby="education-heading">
+            <SectionHeading id="education-heading" japanese="学歴" title="Education" />
+            <article className="education-row">
+              <span className="education-icon"><Icon name="education" /></span>
+              <div>
+                <h3>Tokyo Denki University</h3>
+                <p className="company" lang="ja">東京電機大学</p>
+              </div>
+              <p className="education-date">2015 – 2019</p>
+            </article>
+          </section>
+
+          <section id="philosophy" className="section philosophy" aria-labelledby="philosophy-heading">
+            <div className="philosophy-copy">
+              <SectionHeading id="philosophy-heading" japanese="哲学" title="Philosophy" />
+              <blockquote>{philosophies[0]}</blockquote>
+              <div className="philosophy-notes">
+                {philosophies.slice(1).map((quote) => <p key={quote}>{quote}</p>)}
+              </div>
+            </div>
+            <img src={openingImage} alt="Illustrated portrait of Yuma Suzuki as a shinobi working on a laptop beneath cherry blossoms, with a sheathed dagger nearby" width="1672" height="941" loading="lazy" decoding="async" />
+          </section>
+
+          <section id="contact" className="section contact-section" aria-labelledby="contact-heading">
+            <SectionHeading id="contact-heading" japanese="連絡先" title="Get in touch" />
+            <div className="contact-grid">
+              {contacts.map((contact) => (
+                <a key={contact.label} href={contact.href} target={contact.external ? '_blank' : undefined} rel={contact.external ? 'noreferrer' : undefined}>
+                  <Icon name={contact.icon} />
+                  <span><strong>{contact.label}</strong><small>{contact.value}</small></span>
+                  <Icon name={contact.external ? 'external' : 'arrow'} />
+                </a>
+              ))}
+            </div>
+          </section>
+        </main>
+
+        <footer className="site-footer">
+          <div className="footer-inner">
+            <span>© 2027 Yuma Suzuki</span>
+            <div className="footer-links">
+              <a href="#philosophy">Philosophy</a>
+              <a href="#top">Back to top <Icon name="up" /></a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </>
+  )
+}
+
 export default App
+
+
+
+
+
+
