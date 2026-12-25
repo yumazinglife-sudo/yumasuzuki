@@ -1,0 +1,112 @@
+/* Undersea and Astro: the original layout as dark glass panels over a live scene */
+.scene { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .7s ease; }
+.scene.ready { opacity: 1; }
+
+[data-mode="undersea"] {
+  --serif: "Avenir Next", "Segoe UI Light", "Segoe UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  --paper: #06303f;
+  --ink: #f0fbfb;
+  --text: #e3f3f4;
+  --muted: #a8cbd1;
+  --accent: #86ead8;
+  --line: rgba(158, 226, 232, .2);
+  --surface: rgba(2, 27, 42, .66);
+  --soft: rgba(134, 234, 216, .12);
+  --bar: rgba(2, 30, 44, .84);
+  --on-accent: #03303a;
+  --radius: 18px;
+}
+
+[data-mode="astro"] {
+  --serif: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  --paper: #04060d;
+  --ink: #f5f7fb;
+  --text: #e2e6ef;
+  --muted: #a5aec0;
+  --accent: #ffb56b;
+  --line: rgba(172, 192, 230, .18);
+  --surface: rgba(8, 12, 24, .74);
+  --soft: rgba(255, 181, 107, .1);
+  --bar: rgba(4, 6, 13, .84);
+  --on-accent: #1c1206;
+  --radius: 4px;
+}
+
+:is([data-mode="undersea"], [data-mode="astro"]) {
+  color-scheme: dark;
+
+  .site-header { background: var(--bar); border-top: 0; backdrop-filter: blur(14px); }
+  .seal { border-color: var(--accent); outline: 0; border-radius: var(--radius); background: transparent; color: var(--accent); font-family: var(--serif); }
+  .skip-link { background: var(--accent); color: var(--on-accent); }
+  .button { border-radius: var(--radius); }
+  .primary-button, .primary-button:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .primary-button:hover { filter: brightness(1.1); }
+  .secondary-button { border-color: rgba(255, 255, 255, .45); background: rgba(0, 0, 0, .16); }
+
+  .hero { min-height: calc(100vh - 76px); }
+  .hero-lead, .specialties { color: var(--text); }
+  .portrait::before { content: none; }
+  .portrait { padding: 0; }
+  .portrait-frame { padding: 0; background: none; border: 0; }
+
+  .section { border-top: 0; padding: 44px 0; }
+  .introduction { padding: 38px 40px; margin-bottom: 20px; }
+  .introduction, .skill-group, .project-card, .education-row, .career-row, .career-row:first-child, .contact-grid > a {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text);
+  }
+  .introduction .section-heading > span { color: var(--accent); }
+  .introduction .section-heading h2 { color: var(--ink); }
+  .career-row + .career-row { margin-top: 12px; }
+  .career-row::before { background: var(--paper); border-color: var(--accent); }
+  .project-preview { background: rgba(0, 0, 0, .28); border-radius: calc(var(--radius) * .6); }
+  .project-stack li { background: transparent; border-radius: calc(var(--radius) * .5); }
+  .workflow { background: transparent; }
+  .workflow-label { color: var(--accent); }
+  .workflow-steps span { background: var(--soft); border-color: var(--line); }
+  .workflow-steps span:not(:last-child)::after { background: var(--accent); }
+  .education-icon { border-radius: calc(var(--radius) * .6); }
+  .site-footer { background: var(--bar); border-top: 1px solid var(--line); color: var(--muted); }
+  .footer-links a:hover { color: var(--accent); }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+}
+
+[data-mode="undersea"] {
+  .hero h1 { font-weight: 300; letter-spacing: -.045em; }
+  .section-heading h2 { font-weight: 300; }
+  .button { border-radius: 40px; }
+  /* A porthole */
+  .portrait-frame { border-radius: 50%; padding: 12px; background: linear-gradient(150deg, rgba(214, 250, 248, .5), rgba(80, 160, 172, .16) 45%, rgba(190, 240, 240, .34)); box-shadow: 0 30px 70px rgba(0, 20, 34, .5); }
+  .portrait img { border-radius: 50%; box-shadow: 0 0 0 1px rgba(2, 30, 44, .7); }
+}
+
+[data-mode="astro"] {
+  .hero h1 { font-size: clamp(60px, 7.6vw, 108px); font-weight: 600; letter-spacing: -.02em; text-transform: uppercase; }
+  .section-heading h2 { font-weight: 500; letter-spacing: 0; }
+  .project-details h3 { font-weight: 500; letter-spacing: 0; }
+  /* The portrait with a small moon in orbit */
+  .portrait { padding: 34px; }
+  .portrait::before { content: ""; inset: 0; border: 1px solid rgba(214, 224, 245, .34); border-radius: 50%; }
+  .portrait::after {
+    content: "";
+    position: absolute;
+    inset: -14px calc(50% - 14px);
+    background: radial-gradient(circle at 14px 14px, #fff 0 4.5px, rgba(255, 181, 107, .5) 5.5px, transparent 14px);
+    pointer-events: none;
+    animation: orbit 40s linear infinite;
+  }
+  .portrait img { border-radius: 50%; }
+}
+
+@keyframes orbit { from { transform: rotate(48deg); } to { transform: rotate(408deg); } }
+
+@media (max-width: 760px) {
+  :is([data-mode="undersea"], [data-mode="astro"]) {
+    .hero { min-height: 0; }
+    .section { padding: 28px 0; }
+    .introduction { padding: 27px 26px; }
+  }
+  [data-mode="astro"] .portrait { padding: 24px; }
+}

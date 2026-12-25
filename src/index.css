@@ -25,6 +25,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 h1, h2, h3, p, figure, blockquote { margin: 0; }
 img { display: block; max-width: 100%; }
+.icon { width: 1.15em; height: 1.15em; flex: 0 0 auto; vertical-align: middle; }
 ::selection { background: #e6c1af; color: var(--ink); }
 
 @media (max-width: 760px) {
